@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     TEST_DATABASE_URL: str | None = None
 
     # Auth: JWT_SECRET has no default, so the app refuses to start without it.
-    JWT_SECRET: SecretStr = Field(min_length=16)
+    JWT_SECRET: SecretStr = Field(min_length=32)  # HS256 wants >= 256-bit keys (RFC 7518)
     COOKIE_SECURE: bool = False
 
     # App

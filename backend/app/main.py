@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api import auth, health, projects, users
+from app.api import assistant, auth, health, projects, users
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.core.middleware import RequestContextMiddleware
@@ -17,6 +17,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(projects.router)
     app.include_router(users.router)
+    app.include_router(assistant.router)
 
     # Build the dummy hash now, so the first unknown-email login isn't slower than the rest.
     dummy_password_hash()

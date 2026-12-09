@@ -23,7 +23,8 @@ ZERO = Decimal("0")
 def current_month_used(db: Session, user: User) -> dict[uuid.UUID, Decimal]:
     """project_id -> hours used this month, for every project visible to `user`."""
     start, end = month_bounds(today())
-    return dict(db.execute(used_hours_by_project(user, start, end)).tuples().all())
+    rows = db.execute(used_hours_by_project(user, start, end)).all()
+    return {project_id: hours for project_id, hours in rows}  # noqa: C416
 
 
 def project_month_used(db: Session, user: User, project: Project) -> Decimal:

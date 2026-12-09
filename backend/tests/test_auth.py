@@ -256,3 +256,18 @@ def test_no_password_hash_in_any_auth_response(
         assert "password_hash" not in body
         assert password_hash not in body
         assert "$2b$" not in body
+
+
+# --- Password hashing ---------------------------------------------------------------------------
+
+
+def test_password_hash_is_bcrypt_cost_12_and_not_plaintext(password_hash: str) -> None:
+    assert password_hash.startswith("$2b$12$")
+    assert password_hash != TEST_PASSWORD
+    assert TEST_PASSWORD not in password_hash
+
+
+def test_stored_hash_is_bcrypt(db: Session, member: User) -> None:
+    db.refresh(member)
+    assert member.password_hash.startswith("$2b$")
+    assert member.password_hash != TEST_PASSWORD

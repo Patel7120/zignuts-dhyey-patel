@@ -113,9 +113,7 @@ def scoped_time_entries(user: User) -> Select[TimeEntry]:
     )
 
 
-def used_hours_by_project(
-    user: User, start: dt.date, end: dt.date
-) -> Select[uuid.UUID, Decimal]:
+def used_hours_by_project(user: User, start: dt.date, end: dt.date) -> Select[uuid.UUID, Decimal]:
     """(project_id, hours) for EVERY project visible to `user`, with active entries dated
     start <= date < end summed (0 when there are none). Half-open, as month_bounds returns."""
     visible = _scoped_ids(user).subquery()

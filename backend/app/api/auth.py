@@ -7,7 +7,7 @@ from app.core.deps import get_current_user, get_db
 from app.core.security import ACCESS_TOKEN_COOKIE, ACCESS_TOKEN_TTL
 from app.models import User
 from app.queries import me
-from app.schemas.auth import LoginIn, UserOut
+from app.schemas.auth import LoginIn, MeOut, UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -40,6 +40,6 @@ def logout_route(_: User = Depends(get_current_user)) -> Response:
     return response
 
 
-@router.get("/me", response_model=UserOut)
-def me_route(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> UserOut:
+@router.get("/me", response_model=MeOut)
+def me_route(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> MeOut:
     return me.handle(db, user)

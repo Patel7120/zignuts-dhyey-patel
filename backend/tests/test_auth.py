@@ -144,7 +144,20 @@ def test_me_without_token_is_401(client: TestClient) -> None:
 def test_me_with_cookie(client_as: Callable[[User], TestClient], pm_a: User) -> None:
     res = client_as(pm_a).get("/auth/me")
     assert res.status_code == 200
-    assert res.json() == {"id": str(pm_a.id), "email": pm_a.email, "name": pm_a.name, "role": "PM"}
+    assert res.json() == {
+        "id": str(pm_a.id),
+        "email": pm_a.email,
+        "name": pm_a.name,
+        "role": "PM",
+        "permissions": [  # MeOut: the caller's own permissions, sorted
+            "assistant.ask",
+            "project.add_member.managed",
+            "project.be_manager",
+            "project.create",
+            "time.log",
+            "user.list",
+        ],
+    }
 
 
 def test_me_with_bearer_header(client: TestClient, admin: User) -> None:

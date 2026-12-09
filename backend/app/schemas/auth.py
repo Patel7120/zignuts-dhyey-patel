@@ -21,3 +21,9 @@ class UserOut(BaseModel):
     email: str
     name: str
     role: Role
+
+
+class MeOut(UserOut):
+    """The caller, plus the permission codes they currently hold (sorted)."""
+
+    permissions: list[str]

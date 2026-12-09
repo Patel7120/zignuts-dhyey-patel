@@ -17,6 +17,7 @@ known-third-party = ["alembic"] # the local alembic/ folder is not our package
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"] # asserts and dummy passwords are fine in tests
+"app/seed.py" = ["S311"] # deterministic demo data (random.Random(42)), not security
 
 [tool.mypy]
 python_version = "3.12"

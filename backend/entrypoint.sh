@@ -8,6 +8,6 @@ if [ "$#" -gt 0 ]; then
 fi
 
 alembic upgrade head
-# Demo seed (app/seed.py) is added in a later phase and runs here, right after migrations.
+python -m app.seed # idempotent: does nothing if the demo data is already there
 
 exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log

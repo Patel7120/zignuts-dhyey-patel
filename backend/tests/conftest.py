@@ -8,25 +8,16 @@ from collections.abc import Callable, Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection, create_engine, text
+from sqlalchemy import Connection, create_engine
 from sqlalchemy.orm import Session
 
+from app.access.permissions import install_reference_data
 from app.core.deps import get_db
 from app.core.security import ACCESS_TOKEN_COOKIE, create_access_token, hash_password
 from app.main import app
 from app.models import Base, Role, User
 
 TEST_PASSWORD = "Passw0rd!"
-
-
-def _install_roles(conn: Connection) -> None:
-    """Minimal reference data for users.role -> roles.code.
-    Phase 4 replaces this with app.access.permissions.install_reference_data(db)."""
-    for code in Role:
-        conn.execute(
-            text("INSERT INTO roles (id, code, name) VALUES (gen_random_uuid(), :code, :code)"),
-            {"code": code.value},
-        )
 
 
 @pytest.fixture(scope="session")
@@ -38,7 +29,9 @@ def connection() -> Iterator[Connection]:
     with engine.connect() as conn:
         Base.metadata.drop_all(conn)
         Base.metadata.create_all(conn)
-        _install_roles(conn)
+        # Roles, permissions and grants are reference data: needed before any user row.
+        with Session(bind=conn) as setup:
+            install_reference_data(setup)
         conn.commit()
         yield conn
     engine.dispose()
